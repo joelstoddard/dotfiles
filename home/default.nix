@@ -13,6 +13,7 @@
     ./nvim.nix
     ./fonts.nix
     ./claude.nix
+    ./day-night.nix
   ];
 
   options.dotfiles = {
