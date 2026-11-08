@@ -193,10 +193,32 @@ mkdir -m 755 "$D/state"; run_at $NOON
 [[ $(ls -ld "$D/state") == drwx------* ]] || die private-dir "$(ls -ld "$D/state")"
 cleanup
 
-echo "--- keeps records of disconnected displays"
+echo "--- a reconnected display is set at once, not paused"
 setup
 run_at $NOON; displays 18 4; run_at $((NOON + 300))
-grep -q '^UUID-17	' "$D/state/displays" || die keep-records "lost display 17: $(cat "$D/state/displays")"
+echo 0.30 > "$D/fake/tag-17"; displays 18 17 4; run_at $LATE
+expect reconnected 17 0.00
+grep -q 'Display 17: manual change' "$D/out" && die reconnected-paused "$(cat "$D/out")"
+cleanup
+
+echo "--- a display without a registry path is still set"
+setup
+python3 -c "import sys; p=sys.argv[1]; s=open(p).read(); open(p,'w').write(s.replace('\"registryLocation\" : \"IOService:\\\\/AppleARMPE\\\\/arm-io@10F00000\\\\/AppleH16GFamilyIO\\\\/dispext17@0\\\\/IOMobileFramebufferShim\",', ''))" "$D/fake/identifiers"
+grep -q dispext17 "$D/fake/identifiers" && die no-registry-fixture "fixture still has a registry path"
+run_at $NIGHT; expect no-registry 17 0.00; expect no-registry-others 18 0.00
+cleanup
+
+echo "--- an unreadable display list: exit 1 and logged"
+setup
+echo 'not json' > "$D/fake/identifiers"; run_at $NOON
+[[ $RC == 1 ]] || die bad-list-rc "exit $RC"
+grep -q 'BetterDisplay: unreadable display list' "$D/out" || die bad-list-log "$(cat "$D/out")"
+cleanup
+
+echo "--- only a DisplayGroup connected: nothing set, nothing logged"
+setup
+displays; run_at $NOON
+[[ $RC == 0 && ! -s $D/out ]] || die no-displays "exit $RC: $(cat "$D/out")"
 cleanup
 
 echo "--- Tromsø midsummer midnight stays above the floor"

@@ -47,13 +47,19 @@ read -r PHASE HALF FRAC < <(awk -v e="$(elevation "$NOW")" -v later="$(elevation
 NEXT_FADE=$([[ $HALF == light ]] && echo dusk || echo dawn)
 
 # Per display UUID: the last value set, and the half of the day a hand change paused it in.
-declare -A LAST PAUSED
+# Only connected displays are kept, so a reconnected one is set at once.
+declare -A LAST PAUSED SEEN
 if [[ -s $STATE/displays ]]; then
   while IFS=$'\t' read -r uuid last paused; do LAST[$uuid]=$last PAUSED[$uuid]=$paused; done < "$STATE/displays"
 fi
 
 ids=$("$BD" get -identifiers) || { log "BetterDisplay: cannot list displays"; exit 1; }
+list=$(printf '[%s]' "$ids" | jq -r '.[] | select(.deviceType == "Display")
+  | [.UUID, .tagID, .name, (.registryLocation // "" | test("/disp0@"))] | @tsv' 2>&1) ||
+  { log "BetterDisplay: unreadable display list"; exit 1; }
 while IFS=$'\t' read -r uuid tag name builtin; do
+  [[ -n $uuid ]] || continue
+  SEEN[$uuid]=1
   floor=0
   [[ $builtin == true ]] && floor=$BUILTIN_FLOOR
   target=$(awk -v f="$floor" -v x="$FRAC" 'BEGIN { printf "%.2f", f + (1 - f) * x }')
@@ -77,9 +83,10 @@ while IFS=$'\t' read -r uuid tag name builtin; do
     log "$name: $cur -> $target ($PHASE)"
   fi
   LAST[$uuid]=$target PAUSED[$uuid]=-
-done < <(printf '[%s]' "$ids" | jq -r '.[] | select(.deviceType == "Display")
-  | [.UUID, .tagID, .name, (.registryLocation | test("/disp0@"))] | @tsv')
+done <<< "$list"
 
 tmp=$(mktemp "$STATE/displays.XXXXXX")
-for uuid in "${!LAST[@]}"; do printf '%s\t%s\t%s\n' "$uuid" "${LAST[$uuid]}" "${PAUSED[$uuid]}"; done | sort > "$tmp"
+for uuid in "${!SEEN[@]}"; do
+  if [[ -n ${LAST[$uuid]:-} ]]; then printf '%s\t%s\t%s\n' "$uuid" "${LAST[$uuid]}" "${PAUSED[$uuid]}"; fi
+done | sort > "$tmp"
 mv "$tmp" "$STATE/displays"
