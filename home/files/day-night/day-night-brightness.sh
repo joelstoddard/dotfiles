@@ -15,6 +15,7 @@ log() { printf '%(%Y-%m-%dT%H:%M:%SZ)T %s\n' "$NOW" "$*"; }
 differs() { awk -v a="$1" -v b="$2" -v t="$3" 'BEGIN { d = a - b; exit !(d > t || d < -t) }'; }
 elevation() { awk -v epoch="$1" -v lat="$LAT" -v lon="$LON" -f "$SUN_ELEVATION_AWK"; }
 
+umask 077
 mkdir -p "$STATE"
 chmod 700 "$STATE"
 
@@ -22,16 +23,17 @@ chmod 700 "$STATE"
 LAT='' LON='' FETCHED=0
 [[ -s $STATE/location ]] && read -r LAT LON FETCHED < "$STATE/location"
 if ((FETCHED < NOW - 10800 || FETCHED < BOOT)); then
-  tmp=$(mktemp "$STATE/location.XXXXXX")
+  tmp=$(mktemp -d "$STATE/location.XXXXXX") # shortcuts will not write over an existing file
   line=''
-  shortcuts run "Get Current Location" -o "$tmp" > /dev/null 2>&1 && line=$(cat "$tmp")
+  shortcuts run "Get Current Location" -o "$tmp/out" > /dev/null 2>&1 && line=$(cat "$tmp/out")
   if [[ $line =~ ^(-?[0-9]+(\.[0-9]+)?)\ (-?[0-9]+(\.[0-9]+)?)$ ]] &&
     awk -v a="${BASH_REMATCH[1]}" -v b="${BASH_REMATCH[3]}" 'BEGIN { exit !(a >= -90 && a <= 90 && b >= -180 && b <= 180) }'; then
     LAT=${BASH_REMATCH[1]} LON=${BASH_REMATCH[3]}
-    printf '%s %s %s\n' "$LAT" "$LON" "$NOW" > "$tmp"
-    mv "$tmp" "$STATE/location"
+    printf '%s %s %s\n' "$LAT" "$LON" "$NOW" > "$tmp/location"
+    mv "$tmp/location" "$STATE/location"
+    rm -rf "$tmp"
   else
-    rm -f "$tmp"
+    rm -rf "$tmp"
     [[ -n $LAT ]] || { log "location: unavailable, displays unchanged"; exit 1; }
     log "location: shortcut failed, using cached"
   fi

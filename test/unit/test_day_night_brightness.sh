@@ -64,6 +64,7 @@ EOF
 #!/usr/bin/env bash
 echo call >> "$FAKE_DIR/shortcut-calls"
 [[ $1 == run && $2 == "Get Current Location" && $3 == -o ]] || exit 2
+[[ -e $4 ]] && exit 1  # the real command will not replace a file
 [[ ${FAKE_SHORTCUT_RC:-0} == 0 ]] || exit "$FAKE_SHORTCUT_RC"
 printf '%s\n' "$FAKE_LOCATION" > "$4"
 EOF
@@ -184,6 +185,12 @@ setup
 touch "$D/state"; run_at $NOON
 [[ $RC != 0 ]] || die bad-state-rc "exit 0"
 grep -q 'location:' "$D/out" && die bad-state-continued "$(cat "$D/out")"
+cleanup
+
+echo "--- an existing state directory is made private"
+setup
+mkdir -m 755 "$D/state"; run_at $NOON
+[[ $(ls -ld "$D/state") == drwx------* ]] || die private-dir "$(ls -ld "$D/state")"
 cleanup
 
 echo "--- keeps records of disconnected displays"
