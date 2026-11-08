@@ -133,7 +133,8 @@ stops fixing them by hand:
    `BetterDisplay get -identifiers` and filters `deviceType == "Display"`.
    For each display, keyed by its `UUID`:
    1. External displays are set with `-hardwareBrightness` (DDC).
-   2. The built-in display is set with `-brightness`.
+   2. The built-in display is also set with `-hardwareBrightness`, its backlight.
+      `-brightness` is a combined value that adds software dimming.
    3. A display that cannot be read or set is logged and skipped; the others
       still run.
 6. **Manual override.** State file `~/.local/state/day-night/displays` records,
