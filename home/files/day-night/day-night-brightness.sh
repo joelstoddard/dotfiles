@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+# shellcheck shell=bash
 # day-night-brightness: fades every connected display with the sun at the Mac's current location.
 # launchd runs it every 5 minutes. See docs/specs/2026-11-07-macos-day-night-automation-design.md
 set -euo pipefail
@@ -55,7 +55,7 @@ fi
 
 ids=$("$BD" get -identifiers) || { log "BetterDisplay: cannot list displays"; exit 1; }
 list=$(printf '[%s]' "$ids" | jq -r '.[] | select(.deviceType == "Display")
-  | [.UUID, .tagID, .name, (.registryLocation // "" | test("/disp0@"))] | @tsv' 2>&1) ||
+  | [.UUID, .tagID, .name, (.registryLocation // "" | test("/disp0@"))] | @tsv') ||
   { log "BetterDisplay: unreadable display list"; exit 1; }
 while IFS=$'\t' read -r uuid tag name builtin; do
   [[ -n $uuid ]] || continue

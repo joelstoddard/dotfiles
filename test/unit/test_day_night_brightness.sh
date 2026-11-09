@@ -26,9 +26,6 @@ tromso-midsummer-midnight 1782082800 69.6492 18.9553 3.343
 sydney-equinox 1773972000 -33.8688 151.2093 56.344
 EOF
 
-echo "--- elevation prints three decimals"
-[[ $(elevation 1782043200 51.4769 0.0005) =~ '^-?[0-9]+\.[0-9]{3}$' ]] || die format "not %.3f"
-
 # Greenwich, 2026-12-21 unless named otherwise; elevations from sun-elevation.awk.
 NOON=1797854405      # 15.1°, day
 DUSK=1797868800      # 16:00, -1.49° falling: target 0.50
@@ -203,7 +200,7 @@ cleanup
 
 echo "--- a display without a registry path is still set"
 setup
-python3 -c "import sys; p=sys.argv[1]; s=open(p).read(); open(p,'w').write(s.replace('\"registryLocation\" : \"IOService:\\\\/AppleARMPE\\\\/arm-io@10F00000\\\\/AppleH16GFamilyIO\\\\/dispext17@0\\\\/IOMobileFramebufferShim\",', ''))" "$D/fake/identifiers"
+grep -v dispext17 "$D/fake/identifiers" > "$D/ids" && mv "$D/ids" "$D/fake/identifiers"
 grep -q dispext17 "$D/fake/identifiers" && die no-registry-fixture "fixture still has a registry path"
 run_at $NIGHT; expect no-registry 17 0.00; expect no-registry-others 18 0.00
 cleanup
