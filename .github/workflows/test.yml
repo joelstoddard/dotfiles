@@ -18,6 +18,8 @@ jobs:
             runner: ubuntu-latest
           - host: joel@omarchy
             runner: ubuntu-latest
+          - host: joel@linux-aarch64
+            runner: ubuntu-24.04-arm
           - host: joel@macos
             runner: macos-latest
     steps:
