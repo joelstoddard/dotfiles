@@ -6,7 +6,7 @@
 
 {
   home.sessionVariables = {
-    SOPS_AGE_KEY_FILE = "$HOME/.sops/key.txt";
+    SOPS_AGE_KEY_FILE = "$HOME/.config/sops/age/keys.txt";
     ZSH_TMUX_FIXTERM = "false"; # ZSH tmux plugin compat
   };
 
