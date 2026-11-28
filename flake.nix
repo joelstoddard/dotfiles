@@ -144,6 +144,17 @@
           system = "x86_64-linux";
           modules = [ { dotfiles.gui = false; } ];
         };
+
+        # Headless ARM server (CLI only): the homelab operator Raspberry Pi
+        "${username}@linux-aarch64" = mkHome {
+          system = "aarch64-linux";
+          modules = [
+            {
+              dotfiles.gui = false;
+              dotfiles.work = false;
+            }
+          ];
+        };
       };
 
       # `nix flake check --no-build` evaluates these; CI additionally dry-run builds.
@@ -168,6 +179,10 @@
         claude-glyph =
           claudeGlyphFollowsWindow (mkPkgs "aarch64-darwin")
             self.homeConfigurations."${username}@macos";
+      };
+
+      checks.aarch64-linux = {
+        home-linux-aarch64 = self.homeConfigurations."${username}@linux-aarch64".activationPackage;
       };
 
       formatter.x86_64-linux = (mkPkgs "x86_64-linux").nixfmt-tree;

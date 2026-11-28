@@ -41,6 +41,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | macOS | `joel@macos` | Primary dev machine; GUI apps stay in Homebrew casks |
 | Arch Linux | `joel@omarchy` | Omarchy integration via `dotfiles.omarchy` |
 | Debian/Ubuntu | `joel@linux`, `joel@linux-desktop` | Server + desktop |
+| ARM Linux (Raspberry Pi OS) | `joel@linux-aarch64` | Headless homelab operator; `dotfiles.work = false` |
 
 ## Committing
 

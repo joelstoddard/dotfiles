@@ -23,6 +23,7 @@ cd ~/personal/dotfiles
 nix run home-manager/master -- switch --flake .#joel@macos      # macOS
 nix run home-manager/master -- switch --flake .#joel@omarchy    # Arch (Omarchy, GUI)
 nix run home-manager/master -- switch --flake .#joel@linux      # Debian/Ubuntu server
+nix run home-manager/master -- switch --flake .#joel@linux-aarch64  # ARM server (Raspberry Pi OS)
 ```
 
 After the first switch, `home-manager switch --flake .#<host>` is on PATH.
@@ -94,6 +95,7 @@ flake.nix                 # inputs (nixpkgs, home-manager, opencode, pi) + one c
 | `joel@omarchy` | x86_64-linux | GUI + Omarchy Alacritty theme integration |
 | `joel@linux-desktop` | x86_64-linux | GUI, no Omarchy |
 | `joel@linux` | x86_64-linux | Headless server, CLI only |
+| `joel@linux-aarch64` | aarch64-linux | Headless ARM server (homelab operator Pi), CLI only, no work packages |
 
 Host behavior is driven by module options: `dotfiles.gui`, `dotfiles.omarchy`,
 `dotfiles.work`, and `dotfiles.repoPath` (where this repo is checked out,
